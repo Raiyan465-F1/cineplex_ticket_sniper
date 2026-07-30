@@ -1,0 +1,30 @@
+{
+  // ===== who is booking (goes on the ticket / SMS) =====
+  "customer_name": "Your name",
+  "msisdn": "your 11 digit number",          // 11-digit BD phone number
+
+  // ===== which show to snipe =====
+  // find these ids with:  python cineplex_bot.py --list   and   --shows <movie_id>
+  "location_id": 2,                 // branch, e.g. 2 = Bashundhara City
+  "movie_id": 1716,                 // 1716 = Spider-Man: Brand New Day (2D)
+  "show_date": "2026-08-02",        // YYYY-MM-DD — bot waits if not listed yet
+  "hall_name": "Hall 2",            // exactly as shown by --shows
+  "show_time_24h": "13:50:00",      // exactly as shown by --shows
+  "seat_type_title": "Premium",     // "Premium" or "Regular" (must exist in that hall)
+
+  // ===== which seats to grab =====
+  "tickets": 10,                    // 10 uses the gap pattern; other counts book contiguous
+  "preferred_rows": ["E", "F", "G", "H", "J", "K", "L", "M"],  // tried in this order
+  "seat_num_min": 5,                // only consider seats numbered 05..18
+  "seat_num_max": 18,               //   (the middle of the row)
+
+  // ===== behaviour =====
+  "poll_interval_sec": 10,          // seconds between checks while waiting
+  "fast_poll_interval_sec": 4,      // retry pace once seats are on sale
+  "headless_browser": false,        // keep false — headless gets bad captcha scores
+  "chromium_path": "/usr/bin/chromium",  // or /usr/bin/google-chrome-stable
+  "device_key": "b0t5fd77cbf36072bef17c2e7a6410ad812e27513ae4fc5fd0fc1a3e8262842f",  // any 64-hex, leave it
+
+  // ===== --test-booking mode =====
+  "test_movie_id": 1711             // an already-on-sale movie (1711 = The Odyssey)
+}

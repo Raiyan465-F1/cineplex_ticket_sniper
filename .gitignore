@@ -1,0 +1,10 @@
+# secrets / personal data — never commit
+*.har
+.browser_profile/
+
+booking_result.json
+bot.log
+
+# environment / junk
+.venv/
+__pycache__/
