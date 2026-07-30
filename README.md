@@ -81,17 +81,51 @@ the values from `--list` / `--shows`.
 
 ### Seat picking logic
 
-For 10 tickets the bot books a 12-seat window in one row shaped
-`XXXXXX · X · XXX` (6 together, empty seat, 1, empty seat, 3 — or the mirror
-image) so the two unsold seats are lone singles nobody wants. It tries every
-placement in every preferred row, in order. If no such window exists it falls
-back to `tickets` contiguous seats; if that also fails it sounds the alarm and
-opens the site so you can grab seats by hand. If the API refuses one big
-booking it automatically splits into two smaller ones (you'll get two payment
-links — pay both).
+`seat_num_min` and `seat_num_max` define the slice of the row the bot is
+allowed to use — with `5` and `18` only seats `05..18` count, so the group
+always sits in the middle and never gets pushed to the aisle ends.
 
-For other group sizes the pattern only applies to 10; other values of
-`tickets` use the contiguous fallback.
+For 10 tickets the bot books 10 seats spread over a **12-seat window** shaped:
+
+```
+X X X X X X · X · X X X        (X = booked seat, · = left empty)
+```
+
+6 together, one empty seat, 1, one empty seat, 3 — the idea being that the two
+unsold seats are isolated singles nobody wants to buy, so the group stays
+together in one row. The mirrored shape (`X X X · X · X X X X X X`) is also
+tried.
+
+The whole 12-seat window must fit inside `seat_num_min..seat_num_max`. With
+the default `5..18` range (14 seats wide) there are three possible placements,
+each tried in both orientations:
+
+```
+seat number:   05 06 07 08 09 10 11 12 13 14 15 16 17 18
+placement 1:    X  X  X  X  X  X  ·  X  ·  X  X  X  -  -
+placement 2:    -  X  X  X  X  X  X  ·  X  ·  X  X  X  -
+placement 3:    -  -  X  X  X  X  X  X  ·  X  ·  X  X  X
+```
+
+(`-` = unused, left for other buyers.) The bot walks your `preferred_rows` in
+order and takes the first row where any placement has all 10 required seats
+still free — the two `·` gap seats don't need to be free, only the `X` ones.
+
+If you widen the range (e.g. `seat_num_min: 3`), more placements become
+possible; if you narrow it below 12 seats, the pattern can never fit and the
+bot goes straight to the fallback.
+
+**Fallbacks, in order:**
+
+1. No pattern placement free → book `tickets` *contiguous* seats, still only
+   within `seat_num_min..seat_num_max` of a preferred row.
+2. That also fails → loud alarm + the site opens so you can grab seats by hand.
+
+If the API refuses one big booking, the bot automatically splits it into two
+smaller ones (you'll get two payment links — pay both).
+
+The gap pattern only applies when `tickets` is 10; any other group size books
+contiguous seats within the same row/number limits.
 
 ## Running it
 
