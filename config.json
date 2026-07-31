@@ -13,7 +13,8 @@
   "seat_type_title": "Premium",     // "Premium" or "Regular" (must exist in that hall)
 
   // ===== which seats to grab =====
-  "tickets": 10,                    // 10 uses the gap pattern; other counts book contiguous
+  "tickets": 10,                    // how many seats to book
+  "use_gap_pattern": true,          // true = 10-over-12 gap pattern (tickets must be 10); false = plain contiguous seats
   "preferred_rows": ["E", "F", "G", "H", "J", "K", "L", "M"],  // tried in this order
   "seat_num_min": 5,                // only consider seats numbered 05..18
   "seat_num_max": 18,               //   (the middle of the row)

@@ -74,6 +74,7 @@ the values from `--list` / `--shows`.
 | `show_time_24h` | Exactly as shown by `--shows`, e.g. `"13:50:00"` |
 | `seat_type_title` | `"Premium"` or `"Regular"` — must exist for that hall |
 | `tickets` | How many seats to book |
+| `use_gap_pattern` | `true` = 10-over-12 gap pattern, `false` = plain contiguous seats |
 | `preferred_rows` | Rows to try, in order of preference |
 | `seat_num_min/max` | Only seats numbered in this range are considered (middle of the row) |
 | `poll_interval_sec` | Seconds between checks while waiting (10–15 is polite and plenty) |
@@ -124,8 +125,29 @@ bot goes straight to the fallback.
 If the API refuses one big booking, the bot automatically splits it into two
 smaller ones (you'll get two payment links — pay both).
 
-The gap pattern only applies when `tickets` is 10; any other group size books
-contiguous seats within the same row/number limits.
+### Booking without the gaps
+
+If you just want your seats side by side with no empty seats in between, set:
+
+```json
+"use_gap_pattern": false
+```
+
+The bot then skips the pattern entirely and books `tickets` **contiguous**
+seats — the first unbroken run it finds, still walking `preferred_rows` in
+order and still staying inside `seat_num_min..seat_num_max`:
+
+```
+seat number:   05 06 07 08 09 10 11 12 13 14 15 16 17 18
+tickets: 10     X  X  X  X  X  X  X  X  X  X  -  -  -  -   (first fit wins)
+tickets: 6      X  X  X  X  X  X  -  -  -  -  -  -  -  -
+```
+
+Note that the gap pattern only ever applies when `tickets` is exactly 10 —
+any other group size always books contiguous seats like this, regardless of
+`use_gap_pattern`. And since a contiguous block needs fewer free seats in a
+row than the 12-wide pattern, it's a little more likely to succeed on a
+busy seat map.
 
 ## Running it
 

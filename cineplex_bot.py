@@ -366,11 +366,13 @@ def finalize(api, cfg, show, bookings):
 
 def snipe(api, cfg, show, rows_avail):
     """Try to lock the seats. Returns list of (booking_id, seat_names) or []."""
-    seats = pick_pattern(rows_avail, cfg)
+    seats = None
     strategy = "12-window pattern"
+    if cfg["tickets"] == 10 and cfg.get("use_gap_pattern", True):
+        seats = pick_pattern(rows_avail, cfg)
     if not seats:
         seats = pick_contiguous(rows_avail, cfg, cfg["tickets"])
-        strategy = "10 contiguous"
+        strategy = f"{cfg['tickets']} contiguous"
     if not seats:
         return []
     log(f"selected via {strategy}: {', '.join(s['seatTitle'] for s in seats)}")
